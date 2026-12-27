@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>売上ダッシュボード</title>
+<!-- ホーム画面に追加したときのアイコンと名前 -->
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="売上ダッシュボード">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#5b4bff">
+<meta name="robots" content="noindex, nofollow">
+<style>
+  :root { --p1: #5b4bff; --p2: #a35bff; --ink: #1f1b3d; --sub: #74708f; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif; color: var(--ink);
+    background: radial-gradient(120% 80% at 100% 0%, #e6dcff 0%, transparent 60%), #f5f3fb;
+    display: flex; align-items: center; justify-content: center; padding: 24px 16px; }
+  .card { width: 100%; max-width: 420px; background: #fff; border-radius: 26px; padding: 28px 22px; text-align: center; box-shadow: 0 18px 40px rgba(40,30,90,.12); }
+  .icon { width: 96px; height: 96px; border-radius: 22px; box-shadow: 0 10px 24px rgba(91,75,255,.35); }
+  h1 { font-size: 20px; margin: 16px 0 4px; }
+  p { color: var(--sub); font-size: 13px; margin: 0; line-height: 1.6; }
+  .btn { display: block; margin: 20px 0 8px; padding: 15px; border-radius: 16px; color: #fff; font-weight: 800; text-decoration: none;
+    background: linear-gradient(135deg, var(--p1), var(--p2)); box-shadow: 0 8px 20px rgba(91,75,255,.35); }
+  .howto { text-align: left; background: #f7f5fd; border-radius: 16px; padding: 14px 16px; margin-top: 16px; font-size: 13px; line-height: 1.8; }
+  .howto b { color: var(--p1); }
+  .loading { display: none; }
+  body.standalone .card > *:not(.loading):not(.icon) { display: none; }
+  body.standalone .loading { display: block; margin-top: 14px; color: var(--sub); font-size: 13px; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <img class="icon" src="apple-touch-icon.png" alt="">
+    <h1>売上ダッシュボード</h1>
+    <p>ホーム画面に追加すると、このアイコンでアプリのように使えます</p>
+    <a class="btn" id="openApp" href="#">アプリを開く</a>
+    <div class="howto">
+      <div><b>ホーム画面に追加する方法（iPhone）</b></div>
+      1. 画面下の共有ボタン（□に↑）を押す<br>
+      2.「ホーム画面に追加」を押す<br>
+      3.「Webアプリとして開く」があればオンにして「追加」
+    </div>
+    <div class="loading">アプリを開いています…</div>
+  </div>
+<script>
+  // 開く先のアプリ（Google Apps Script）
+  var APP_URL = 'https://script.google.com/macros/s/AKfycbzaNAhIt6xygoex5zbjpls4jasiZNhk_fhIOXAIGDr50Qu_6dshxbiH-FGbaINoOp5e/exec';
+  document.getElementById('openApp').href = APP_URL;
+  var standalone = window.navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+  // ホーム画面のアイコンから開いたときは、すぐアプリへ
+  if (standalone) { document.body.classList.add('standalone'); location.replace(APP_URL); }
+</script>
+</body>
+</html>
