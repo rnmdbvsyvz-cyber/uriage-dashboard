@@ -2,59 +2,85 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>売上ダッシュボード</title>
 <!-- ホーム画面に追加したときのアイコンと名前 -->
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
-<link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="売上ダッシュボード">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#5b4bff">
+<meta name="theme-color" content="#f5f3fb">
 <meta name="robots" content="noindex, nofollow">
 <style>
   :root { --p1: #5b4bff; --p2: #a35bff; --ink: #1f1b3d; --sub: #74708f; }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; }
   body { font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif; color: var(--ink);
-    background: radial-gradient(120% 80% at 100% 0%, #e6dcff 0%, transparent 60%), #f5f3fb;
-    display: flex; align-items: center; justify-content: center; padding: 24px 16px; }
+    background: radial-gradient(120% 80% at 100% 0%, #e6dcff 0%, transparent 60%), #f5f3fb; }
+  /* アプリ本体（Google Apps Script）を全画面で埋め込む。埋め込むとGoogleの注意書きもSafariのバーも出ない */
+  iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: #f5f3fb; }
+  .boot { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; transition: opacity .4s; }
+  .boot img { width: 84px; height: 84px; border-radius: 22px; box-shadow: 0 10px 24px rgba(91,75,255,.35); }
+  .boot.hide { opacity: 0; }
+  .setup { display: none; min-height: 100%; align-items: center; justify-content: center; padding: 24px 16px; }
   .card { width: 100%; max-width: 420px; background: #fff; border-radius: 26px; padding: 28px 22px; text-align: center; box-shadow: 0 18px 40px rgba(40,30,90,.12); }
   .icon { width: 96px; height: 96px; border-radius: 22px; box-shadow: 0 10px 24px rgba(91,75,255,.35); }
   h1 { font-size: 20px; margin: 16px 0 4px; }
   p { color: var(--sub); font-size: 13px; margin: 0; line-height: 1.6; }
-  .btn { display: block; margin: 20px 0 8px; padding: 15px; border-radius: 16px; color: #fff; font-weight: 800; text-decoration: none;
+  input { width: 100%; margin-top: 18px; padding: 14px; border: 1.5px solid #e2ddf5; border-radius: 14px; font-size: 16px; text-align: center; }
+  button { width: 100%; margin-top: 10px; padding: 15px; border: 0; border-radius: 16px; color: #fff; font-weight: 800; font-size: 15px;
     background: linear-gradient(135deg, var(--p1), var(--p2)); box-shadow: 0 8px 20px rgba(91,75,255,.35); }
   .howto { text-align: left; background: #f7f5fd; border-radius: 16px; padding: 14px 16px; margin-top: 16px; font-size: 13px; line-height: 1.8; }
   .howto b { color: var(--p1); }
-  .loading { display: none; }
-  body.standalone .card > *:not(.loading):not(.icon) { display: none; }
-  body.standalone .loading { display: block; margin-top: 14px; color: var(--sub); font-size: 13px; }
 </style>
 </head>
 <body>
+<div class="boot" id="boot"><img src="apple-touch-icon.png" alt=""></div>
+<div class="setup" id="setup">
   <div class="card">
     <img class="icon" src="apple-touch-icon.png" alt="">
     <h1>売上ダッシュボード</h1>
-    <p>ホーム画面に追加すると、このアイコンでアプリのように使えます</p>
-    <a class="btn" id="openApp" href="#">アプリを開く</a>
+    <p>最初の1回だけ、専用の鍵を入れてください。<br>この端末に保存され、次からは自動で開きます。</p>
+    <input id="keyInput" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="鍵">
+    <button id="keyBtn" type="button">開く</button>
     <div class="howto">
       <div><b>ホーム画面に追加する方法（iPhone）</b></div>
-      1. 画面下の共有ボタン（□に↑）を押す<br>
-      2.「ホーム画面に追加」を押す<br>
+      1. 専用のリンクをSafariで開く<br>
+      2. 画面下の共有ボタン（□に↑）→「ホーム画面に追加」<br>
       3.「Webアプリとして開く」があればオンにして「追加」
     </div>
-    <div class="loading">アプリを開いています…</div>
   </div>
+</div>
 <script>
-  // 開く先のアプリ（Google Apps Script）
+  // 開く先のアプリ（Google Apps Script）。鍵はこのページのURLの # の後ろか、この端末の保存から受け取り、ページには書き込まない
   var APP_URL = 'https://script.google.com/macros/s/AKfycbzaNAhIt6xygoex5zbjpls4jasiZNhk_fhIOXAIGDr50Qu_6dshxbiH-FGbaINoOp5e/exec';
-  document.getElementById('openApp').href = APP_URL;
-  var standalone = window.navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
-  // ホーム画面のアイコンから開いたときは、すぐアプリへ
-  if (standalone) { document.body.classList.add('standalone'); location.replace(APP_URL); }
+  function save(k) { try { localStorage.setItem('k', k); } catch (e) {} }
+  function load() { try { return localStorage.getItem('k') || ''; } catch (e) { return ''; } }
+  function open(k) {
+    document.getElementById('setup').style.display = 'none';
+    var f = document.createElement('iframe');
+    f.src = APP_URL + '?k=' + encodeURIComponent(k);
+    f.setAttribute('allow', 'clipboard-write; web-share');
+    f.onload = function () { setTimeout(function () { document.getElementById('boot').classList.add('hide'); }, 300); };
+    document.body.appendChild(f);
+  }
+  var key = (location.hash || '').replace(/^#/, '');
+  if (key) save(key); else key = load();
+  if (key) {
+    open(key);
+  } else {
+    document.getElementById('boot').style.display = 'none';
+    document.getElementById('setup').style.display = 'flex';
+    document.getElementById('keyBtn').onclick = function () {
+      var k = document.getElementById('keyInput').value.trim();
+      if (!k) return;
+      save(k);
+      document.getElementById('boot').style.display = 'flex';
+      open(k);
+    };
+  }
 </script>
 </body>
 </html>
